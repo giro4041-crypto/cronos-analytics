@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronos Analytics - Cadastro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+body{background:#03050a;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(218,165,50,.04),transparent 60%);pointer-events:none;}
+.card{background:linear-gradient(145deg,#0d0f18,#070910);border:1px solid #8a6a20;border-radius:16px;padding:36px 32px;width:360px;max-width:90vw;position:relative;box-shadow:0 0 60px rgba(218,165,50,.08);}
+.logo{font-family:'Playfair Display',serif;font-size:28px;text-align:center;background:linear-gradient(135deg,#f0d080,#b8860b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo small{display:block;font-size:10px;font-family:Poppins,sans-serif;-webkit-text-fill-color:#a89070;letter-spacing:2px;margin-bottom:20px;}
+h2{text-align:center;font-size:1.1rem;font-weight:600;color:#e0d0b0;margin-bottom:4px;}
+.sub{text-align:center;font-size:.7rem;color:#8a7a60;margin-bottom:20px;}
+label{display:block;font-size:.65rem;color:#a89070;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;}
+input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(218,165,50,.2);background:rgba(255,255,255,.04);color:#fff;font-size:.85rem;outline:none;transition:.3s;margin-bottom:14px;}
+input:focus{border-color:#d4a030;box-shadow:0 0 12px rgba(218,165,50,.1);}
+.btn{width:100%;padding:11px;border-radius:8px;border:none;font-size:.85rem;font-weight:600;cursor:pointer;transition:.3s;background:linear-gradient(135deg,#d4a030,#b8860b);color:#000;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(218,165,50,.25);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.error{color:#ff6666;font-size:.7rem;text-align:center;margin-bottom:10px;min-height:20px;}
+.link{text-align:center;margin-top:14px;font-size:.7rem;color:#8a7a60;}
+.link a{color:#d4a030;text-decoration:none;}
+.link a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="card">
+<div class="logo">CRONOS<small>ANALYTICS</small></div>
+<h2>Criar Conta</h2>
+<div class="sub">Comece gratuitamente</div>
+<div class="error" id="error"></div>
+<form id="registerForm" onsubmit="cadastrar(event)">
+<label>Nome</label>
+<input type="text" id="name" placeholder="Seu nome" required autocomplete="name">
+<label>Email</label>
+<input type="email" id="email" placeholder="seu@email.com" required autocomplete="email">
+<label>Senha</label>
+<input type="password" id="password" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password">
+<button type="submit" class="btn" id="btn">Criar Conta</button>
+</form>
+<div class="link">Já tem conta? <a href="/login.html">Entrar</a> &middot; <a href="/planos.html">Planos</a></div>
+</div>
+<script>
+async function cadastrar(e){
+  e.preventDefault();
+  const btn=document.getElementById('btn');
+  const err=document.getElementById('error');
+  btn.disabled=true;btn.textContent='Cadastrando...';err.textContent='';
+  try{
+    const r=await fetch('/api/auth/register',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:document.getElementById('name').value,email:document.getElementById('email').value,password:document.getElementById('password').value})
+    });
+    const d=await r.json();
+    if(!r.ok){err.textContent=d.error||'Erro ao cadastrar';btn.disabled=false;btn.textContent='Criar Conta';return;}
+    localStorage.setItem('cronos_token',d.token);
+    localStorage.setItem('cronos_user',JSON.stringify(d.user));
+    window.location.href='/';
+  }catch(e){err.textContent='Erro de conexão';btn.disabled=false;btn.textContent='Criar Conta';}
+}
+</script>
+</body>
+</html>

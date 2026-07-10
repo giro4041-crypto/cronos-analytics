@@ -1,0 +1,9 @@
+{
+  "build": {
+    "builder": "NIXPACKS"
+  },
+  "deploy": {
+    "startCommand": "npm run setup && npm start",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  password  String
+  name      String
+  plan      String     @default("FREE")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  payments  Payment[]
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  plan        String
+  amount      Float
+  status      String   @default("PENDING")
+  txid        String   @unique
+  pixCode     String
+  confirmedAt DateTime?
+  createdAt   DateTime @default(now())
+}

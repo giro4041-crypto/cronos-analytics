@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: cronos-analytics
+    env: node
+    buildCommand: npm install && npx prisma generate && npx prisma db push
+    startCommand: node src/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: "file:./prisma/dev.db"
+      - key: JWT_SECRET
+        sync: false
+      - key: PIX_KEY
+        sync: false
+      - key: PIX_MERCHANT_NAME
+        sync: false
+      - key: PIX_MERCHANT_CITY
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false

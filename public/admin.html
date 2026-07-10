@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronos - Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+body{background:#03050a;color:#fff;min-height:100vh;padding:20px;}
+h1{font-family:'Playfair Display',serif;font-size:1.4rem;background:linear-gradient(135deg,#f0d080,#b8860b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.sub{color:#8a7a60;font-size:.7rem;margin-bottom:20px;}
+.login-box{max-width:320px;margin:40px auto;background:linear-gradient(145deg,#0d0f18,#070910);border:1px solid #8a6a20;border-radius:12px;padding:24px;text-align:center;}
+.login-box input{width:100%;padding:8px 10px;border-radius:6px;border:1px solid rgba(218,165,50,.2);background:rgba(255,255,255,.04);color:#fff;font-size:.8rem;outline:none;margin:8px 0;}
+.login-box button{background:linear-gradient(135deg,#d4a030,#b8860b);color:#000;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.75rem;}
+table{width:100%;border-collapse:collapse;font-size:.65rem;}
+th{text-align:left;padding:8px 6px;color:#8a7a60;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid rgba(218,165,50,.15);font-size:.55rem;}
+td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.04);color:#b0a890;}
+td.name{color:#f0d080;font-weight:600;}
+td.email{color:#a89070;}
+td.plan{font-weight:600;}
+td.plan.PREMIUM{color:#f0d080;}
+td.plan.PRO{color:#ffd700;}
+.btn-confirm{background:rgba(34,204,85,.12);border:1px solid #22cc55;color:#66ee88;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:.55rem;font-weight:600;transition:.3s;}
+.btn-confirm:hover{background:rgba(34,204,85,.25);}
+.empty{text-align:center;padding:30px;color:#555;font-size:.7rem;}
+.logout{color:#ff6666;cursor:pointer;font-size:.55rem;margin-left:10px;text-decoration:none;}
+</style>
+</head>
+<body>
+<h1>CRONOS ADMIN</h1>
+<div class="sub">Confirmação manual de pagamentos Pix</div>
+
+<div id="loginView" class="login-box">
+<div style="color:#a89070;font-size:.8rem;margin-bottom:8px;">Acesso restrito</div>
+<input type="password" id="adminSecret" placeholder="Senha admin">
+<button onclick="entrarAdmin()">Entrar</button>
+<div id="loginError" style="color:#ff6666;font-size:.6rem;margin-top:6px;"></div>
+</div>
+
+<div id="adminView" style="display:none;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+<span style="color:#8a7a60;font-size:.7rem;" id="pendingCount">Carregando...</span>
+<span><a href="#" class="logout" onclick="sairAdmin()">Sair</a></span>
+</div>
+<table>
+<thead><tr>
+<th>Data</th>
+<th>Usuário</th>
+<th>Email</th>
+<th>Plano</th>
+<th>Valor</th>
+<th>TXID</th>
+<th></th>
+</tr></thead>
+<tbody id="paymentsList">
+<tr><td class="empty" colspan="7">Carregando...</td></tr>
+</tbody>
+</table>
+</div>
+
+<script>
+let adminSecret = '';
+
+function entrarAdmin() {
+  const secret = document.getElementById('adminSecret').value;
+  if (!secret) { document.getElementById('loginError').textContent = 'Digite a senha'; return; }
+  adminSecret = secret;
+  carregarPagamentos();
+}
+
+async function carregarPagamentos() {
+  try {
+    const r = await fetch('/api/payments/admin/pending?secret=' + encodeURIComponent(adminSecret));
+    if (!r.ok) { document.getElementById('loginError').textContent = 'Senha inválida'; return; }
+    const d = await r.json();
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('adminView').style.display = 'block';
+    renderPagamentos(d.payments);
+  } catch(e) {
+    document.getElementById('loginError').textContent = 'Erro de conexão';
+  }
+}
+
+function renderPagamentos(payments) {
+  document.getElementById('pendingCount').textContent = payments.length + ' pagamento(s) pendente(s)';
+  const tbody = document.getElementById('paymentsList');
+  if (!payments.length) {
+    tbody.innerHTML = '<tr><td class="empty" colspan="7">Nenhum pagamento pendente</td></tr>';
+    return;
+  }
+  tbody.innerHTML = payments.map(p => {
+    const dt = new Date(p.createdAt);
+    const data = dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    return '<tr>' +
+      '<td style="color:#6a5a40;">' + data + '</td>' +
+      '<td class="name">' + p.user.name + '</td>' +
+      '<td class="email">' + p.user.email + '</td>' +
+      '<td class="plan ' + p.plan + '">' + p.plan + '</td>' +
+      '<td>R$ ' + p.amount.toFixed(2).replace('.', ',') + '</td>' +
+      '<td style="color:#6a5a40;font-size:.5rem;">' + p.txid.slice(0, 16) + '...</td>' +
+      '<td><button class="btn-confirm" onclick="confirmar(\'' + p.id + '\')">Confirmar</button></td>' +
+      '</tr>';
+  }).join('');
+}
+
+async function confirmar(paymentId) {
+  if (!confirm('Confirmar este pagamento?')) return;
+  try {
+    const r = await fetch('/api/payments/confirm/' + paymentId, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret: adminSecret }),
+    });
+    const d = await r.json();
+    if (r.ok) {
+      carregarPagamentos();
+    } else {
+      alert(d.error || 'Erro');
+    }
+  } catch(e) {
+    alert('Erro de conexão');
+  }
+}
+
+function sairAdmin() {
+  adminSecret = '';
+  document.getElementById('adminView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'block';
+  document.getElementById('adminSecret').value = '';
+}
+</script>
+</body>
+</html>

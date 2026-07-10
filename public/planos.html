@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronos Analytics - Planos</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+body{background:#03050a;color:#fff;min-height:100vh;}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(218,165,50,.04),transparent 60%);pointer-events:none;z-index:0;}
+.nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:linear-gradient(145deg,#0d0f18cc,#070910cc);border-bottom:1px solid rgba(218,165,50,.15);backdrop-filter:blur(8px);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:20px;background:linear-gradient(135deg,#f0d080,#b8860b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;}
+.nav-logo small{font-size:9px;font-family:Poppins,sans-serif;-webkit-text-fill-color:#a89070;letter-spacing:2px;display:block;}
+.nav-links{display:flex;align-items:center;gap:12px;}
+.nav-links a{color:#b0a890;text-decoration:none;font-size:.7rem;font-weight:500;transition:.3s;padding:4px 10px;border-radius:4px;}
+.nav-links a:hover{color:#f0d080;background:rgba(218,165,50,.08);}
+.nav-links a.active{color:#ffd700;background:rgba(218,165,50,.12);}
+.nav-user{font-size:.6rem;color:#8a7a60;padding:4px 8px;border:1px solid rgba(218,165,50,.15);border-radius:4px;display:flex;align-items:center;gap:6px;}
+.nav-user .plan-badge{font-size:.45rem;padding:1px 5px;border-radius:3px;font-weight:600;}
+.nav-user .plan-badge.FREE{background:rgba(100,100,100,.3);color:#999;}
+.nav-user .plan-badge.PREMIUM{background:rgba(218,165,50,.2);color:#f0d080;}
+.nav-user .plan-badge.PRO{background:linear-gradient(135deg,rgba(218,165,50,.3),rgba(180,120,20,.2));color:#ffd700;}
+.btn-sair{background:none;border:1px solid rgba(255,80,80,.2);color:#ff6666;padding:2px 8px;border-radius:4px;cursor:pointer;font-size:.5rem;transition:.3s;}
+.btn-sair:hover{background:rgba(255,80,80,.15);}
+.hero{position:relative;z-index:1;text-align:center;padding:50px 20px 30px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:2rem;background:linear-gradient(135deg,#f0d080,#b8860b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{color:#a89070;font-size:.85rem;margin-top:6px;}
+.plans{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 20px 60px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.plan-card{flex:1;min-width:250px;max-width:300px;background:linear-gradient(145deg,#0d0f18,#070910);border:1px solid rgba(218,165,50,.15);border-radius:16px;padding:28px 22px;display:flex;flex-direction:column;transition:.4s;position:relative;overflow:hidden;}
+.plan-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 20%,rgba(218,165,50,.04),transparent 60%);pointer-events:none;}
+.plan-card:hover{border-color:#8a6a20;transform:translateY(-6px);box-shadow:0 12px 40px rgba(218,165,50,.1);}
+.plan-card.highlighted{border-color:#d4a030;box-shadow:0 0 30px rgba(218,165,50,.15);}
+.plan-card.highlighted::after{content:'MAIS POPULAR';position:absolute;top:12px;right:-28px;background:linear-gradient(135deg,#d4a030,#b8860b);color:#000;font-size:.4rem;font-weight:700;padding:2px 30px;transform:rotate(45deg);}
+.plan-card.current{border-color:#f0d080;box-shadow:0 0 30px rgba(218,165,50,.2),inset 0 0 30px rgba(218,165,50,.04);}
+.plan-badge-corner{position:absolute;top:12px;right:12px;background:rgba(218,165,50,.15);color:#f0d080;font-size:.4rem;padding:2px 8px;border-radius:4px;font-weight:600;text-transform:uppercase;letter-spacing:1px;}
+.plan-name{font-size:1rem;font-weight:600;color:#e0d0b0;}
+.plan-price{font-size:2rem;font-weight:700;margin:8px 0 2px;background:linear-gradient(135deg,#f0d080,#d4a030);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.plan-price span{font-size:.8rem;-webkit-text-fill-color:#8a7a60;}
+.plan-desc{font-size:.6rem;color:#8a7a60;margin-bottom:16px;min-height:30px;}
+.plan-features{list-style:none;flex:1;}
+.plan-features li{font-size:.6rem;color:#b0a890;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;gap:6px;}
+.plan-features li:last-child{border:none;}
+.plan-features li .check{color:#66ee88;font-weight:700;}
+.plan-features li .na{color:#555;font-size:.45rem;font-style:italic;}
+.plan-btn{width:100%;padding:10px;border-radius:8px;border:none;font-size:.75rem;font-weight:600;cursor:pointer;transition:.3s;margin-top:16px;text-transform:uppercase;letter-spacing:1px;}
+.plan-btn.primary{background:linear-gradient(135deg,#d4a030,#b8860b);color:#000;}
+.plan-btn.primary:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(218,165,50,.25);}
+.plan-btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;}
+.plan-btn.current-btn{background:rgba(100,100,100,.15);color:#666;border:1px solid rgba(100,100,100,.2);cursor:default;}
+.info{position:relative;z-index:1;text-align:center;padding:0 20px 50px;}
+.info p{color:#6a5a40;font-size:.65rem;max-width:500px;margin:0 auto;line-height:1.6;}
+.info a{color:#d4a030;text-decoration:none;}
+.info a:hover{text-decoration:underline;}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:100;background:linear-gradient(145deg,#0a1a0f,#03050a);border:1px solid #22cc55;color:#66ee88;padding:12px 24px;border-radius:8px;font-size:.7rem;font-weight:500;opacity:0;transition:.4s;pointer-events:none;}
+.toast.show{opacity:1;}
+
+/* Pix Modal */
+.pix-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.pix-overlay.show{display:flex;}
+.pix-modal{background:linear-gradient(145deg,#0f1623,#070910);border:1px solid #d4a030;border-radius:16px;padding:28px 24px;max-width:380px;width:90vw;text-align:center;position:relative;box-shadow:0 0 60px rgba(218,165,50,.15);}
+.pix-close{position:absolute;top:8px;right:12px;background:none;border:none;color:#8a7a60;font-size:22px;cursor:pointer;transition:.3s;}
+.pix-close:hover{color:#d4a030;}
+.pix-title{font-size:1rem;font-weight:600;color:#f0d080;margin-bottom:4px;}
+.pix-sub{font-size:.6rem;color:#8a7a60;margin-bottom:14px;}
+.pix-qr{width:200px;height:200px;margin:0 auto 12px;background:#fff;border-radius:8px;padding:8px;display:flex;align-items:center;justify-content:center;}
+.pix-qr img{width:100%;height:100%;image-rendering:pixelated;}
+.pix-code-wrap{background:rgba(255,255,255,.04);border:1px solid rgba(218,165,50,.15);border-radius:8px;padding:8px 10px;margin:6px 0 10px;word-break:break-all;font-size:.5rem;color:#b0a890;text-align:left;max-height:60px;overflow-y:auto;}
+.pix-copy{background:rgba(218,165,50,.1);border:1px solid #8a6a20;color:#d4a030;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:.6rem;font-weight:600;transition:.3s;margin-bottom:10px;}
+.pix-copy:hover{background:rgba(218,165,50,.2);}
+.pix-status{font-size:.6rem;color:#8a7a60;padding:6px 12px;border-radius:6px;display:inline-block;}
+.pix-status.pending{background:rgba(218,165,50,.1);color:#f0d080;border:1px solid rgba(218,165,50,.2);}
+.pix-status.confirmed{background:rgba(34,204,85,.1);color:#66ee88;border:1px solid #22cc55;}
+.pix-amount{font-size:1.4rem;font-weight:700;background:linear-gradient(135deg,#f0d080,#d4a030);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:4px 0;}
+.pix-plan-name{font-size:.55rem;color:#a89070;text-transform:uppercase;letter-spacing:1px;}
+.pix-loader{display:inline-block;width:12px;height:12px;border:2px solid rgba(218,165,50,.2);border-top-color:#d4a030;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:4px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.pix-footer{font-size:.45rem;color:#5a4a30;margin-top:8px;}
+
+@media(max-width:700px){
+  .nav{padding:10px 14px;flex-wrap:wrap;gap:8px;}
+  .nav-links{gap:6px;order:3;width:100%;justify-content:center;}
+  .nav-links a{font-size:.6rem;padding:3px 6px;}
+  .hero h1{font-size:1.4rem;}
+  .plan-card{min-width:220px;}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<nav class="nav">
+<div>
+<a href="/" class="nav-logo">CRONOS<small>ANALYTICS</small></a>
+</div>
+<div class="nav-links">
+<a href="/">Dashboard</a>
+<a href="/planos.html" class="active">Planos</a>
+<span id="navAuth">
+<a href="/login.html">Entrar</a>
+</span>
+</div>
+</nav>
+
+<div class="hero">
+<h1>Escolha seu plano</h1>
+<p>Análise em tempo real dos gráficos da Blaze</p>
+</div>
+
+<div class="plans" id="plansContainer">
+<div class="loading" style="color:#555;padding:40px;text-align:center;width:100%;">Carregando planos...</div>
+</div>
+
+<div class="info" id="loginPrompt" style="display:none;">
+<p><a href="/login.html">Entre</a> ou <a href="/register.html">crie uma conta</a> para assinar um plano.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Pix Modal -->
+<div class="pix-overlay" id="pixModal">
+<div class="pix-modal">
+<button class="pix-close" onclick="fecharPix()">&times;</button>
+<div class="pix-plan-name" id="pixPlanName">PREMIUM</div>
+<div class="pix-amount" id="pixAmount">R$ 29,90</div>
+<div class="pix-title">Pague com Pix</div>
+<div class="pix-sub">Escaneie o QR Code ou copie o código</div>
+<div class="pix-qr" id="pixQrContainer">
+<div class="pix-loader"></div>
+</div>
+<button class="pix-copy" id="pixCopyBtn" onclick="copiarPix()">Copiar código Pix</button>
+<div class="pix-code-wrap" id="pixCode">---</div>
+<div class="pix-status pending" id="pixStatus"><span class="pix-loader"></span> Aguardando pagamento...</div>
+<div class="pix-footer">Após o pagamento, o plano é ativado manualmente em até 24h úteis.</div>
+</div>
+</div>
+
+<script>
+let currentPlan = 'FREE';
+let isLoggedIn = false;
+let pixPollTimer = null;
+let currentPaymentId = null;
+
+(function() {
+  const token = localStorage.getItem('cronos_token');
+  const user = JSON.parse(localStorage.getItem('cronos_user') || 'null');
+  if (token && user) {
+    isLoggedIn = true;
+    currentPlan = user.plan || 'FREE';
+    const navAuth = document.getElementById('navAuth');
+    navAuth.innerHTML = '<span class="nav-user">' +
+      user.name.split(' ')[0] +
+      ' <span class="plan-badge ' + user.plan + '">' + (user.plan === 'FREE' ? 'GRATUITO' : user.plan === 'PREMIUM' ? 'PREMIUM' : 'PRO') + '</span>' +
+      '<button class="btn-sair" onclick="sair()">Sair</button></span>';
+    document.getElementById('loginPrompt').style.display = 'none';
+  } else {
+    document.getElementById('loginPrompt').style.display = 'block';
+  }
+})();
+
+function sair() {
+  localStorage.removeItem('cronos_token');
+  localStorage.removeItem('cronos_user');
+  window.location.href = '/planos.html';
+}
+
+async function carregarPlanos() {
+  try {
+    const r = await fetch('/api/plans');
+    const d = await r.json();
+    renderPlanos(d.plans);
+  } catch(e) {
+    document.getElementById('plansContainer').innerHTML = '<div class="loading" style="color:#ff6666;">Erro ao carregar planos</div>';
+  }
+}
+
+const planOrder = ['FREE', 'PREMIUM', 'PRO'];
+
+function renderPlanos(plans) {
+  const container = document.getElementById('plansContainer');
+  container.innerHTML = planOrder.map(key => {
+    const p = plans[key];
+    const isCurrent = isLoggedIn && currentPlan === key;
+    const isHighlighted = key === 'PREMIUM';
+    const features = gerarFeatures(key, p);
+    const cta = isCurrent
+      ? '<button class="plan-btn current-btn" disabled>Plano Atual</button>'
+      : !isLoggedIn
+        ? '<button class="plan-btn primary" onclick="window.location.href=\'/login.html\'">Assinar</button>'
+        : '<button class="plan-btn primary" onclick="upgrade(\'' + key + '\')">' +
+          (key === 'FREE' ? 'Downgrade' : 'Assinar ' + (key === 'PREMIUM' ? 'Premium' : 'Pro')) +
+          '</button>';
+    return '<div class="plan-card' +
+      (isHighlighted ? ' highlighted' : '') +
+      (isCurrent ? ' current' : '') +
+      '">' +
+      (isCurrent ? '<span class="plan-badge-corner">ATUAL</span>' : '') +
+      '<div class="plan-name">' + p.label + '</div>' +
+      '<div class="plan-price">' +
+        (key === 'FREE' ? 'Grátis' : 'R$ ' + p.priceMonth.toFixed(2).replace('.', ',')) +
+        (key !== 'FREE' ? ' <span>/mês</span>' : '') +
+      '</div>' +
+      '<div class="plan-desc">' +
+        (key === 'FREE' ? 'Para começar' : key === 'PREMIUM' ? 'Uso profissional' : 'Máximo poder') +
+      '</div>' +
+      '<ul class="plan-features">' +
+        features +
+      '</ul>' +
+      cta +
+      '</div>';
+  }).join('');
+}
+
+function gerarFeatures(key, p) {
+  const items = [];
+  const isFree = key === 'FREE';
+  items.push('<li><span class="check">&#10003;</span> Sinais de entrada precisos</li>');
+  items.push('<li><span class="' + (isFree ? 'na' : 'check') + '">' + (isFree ? '&#10007;' : '&#10003;') + '</span> ' +
+    (isFree ? 'Delay de 30s' : 'Sinais em tempo real') + '</li>');
+  items.push('<li><span class="check">&#10003;</span> ' +
+    (key === 'FREE' ? 'Até 50 sinais/dia' : key === 'PREMIUM' ? 'Até 500 sinais/dia' : 'Sinais ilimitados') + '</li>');
+  items.push('<li><span class="' + (isFree ? 'na' : 'check') + '">' + (isFree ? '&#10007;' : '&#10003;') + '</span> ' +
+    (isFree ? 'Apenas Crash, Spaceman, Aviator' : p.games.join(', ')) + '</li>');
+  if (key !== 'FREE') {
+    items.push('<li><span class="check">&#10003;</span> Suporte prioritário</li>');
+  }
+  return items.join('');
+}
+
+async function upgrade(plan) {
+  if (!isLoggedIn) { window.location.href = '/login.html'; return; }
+  if (plan === 'FREE') {
+    const r = await fetch('/api/plans/upgrade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('cronos_token') },
+      body: JSON.stringify({ plan: 'FREE' }),
+    });
+    const d = await r.json();
+    if (r.ok) {
+      localStorage.setItem('cronos_user', JSON.stringify(d.user));
+      mostrarToast('Plano alterado para Gratuito');
+      setTimeout(() => location.reload(), 1200);
+    } else {
+      mostrarToast(d.error || 'Erro');
+    }
+    return;
+  }
+  await gerarPagamentoPix(plan);
+}
+
+async function gerarPagamentoPix(plan) {
+  const statusEl = document.getElementById('pixStatus');
+  const qrContainer = document.getElementById('pixQrContainer');
+  const codeEl = document.getElementById('pixCode');
+  const planNameEl = document.getElementById('pixPlanName');
+  const amountEl = document.getElementById('pixAmount');
+
+  planNameEl.textContent = plan;
+  amountEl.textContent = plan === 'PREMIUM' ? 'R$ 29,90' : 'R$ 59,90';
+  statusEl.className = 'pix-status pending';
+  statusEl.innerHTML = '<span class="pix-loader"></span> Gerando pagamento...';
+  qrContainer.innerHTML = '<span class="pix-loader"></span>';
+  codeEl.textContent = '---';
+  document.getElementById('pixModal').classList.add('show');
+
+  try {
+    const r = await fetch('/api/payments/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('cronos_token') },
+      body: JSON.stringify({ plan }),
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      statusEl.innerHTML = 'Erro: ' + (d.error || 'Falha ao gerar');
+      return;
+    }
+
+    currentPaymentId = d.paymentId;
+    qrContainer.innerHTML = '<img src="' + d.qrCode + '" alt="QR Code Pix">';
+    codeEl.textContent = d.pixCode;
+    statusEl.className = 'pix-status pending';
+    statusEl.innerHTML = '<span class="pix-loader"></span> Aguardando pagamento...';
+    iniciarPolling(d.paymentId);
+  } catch(e) {
+    statusEl.innerHTML = 'Erro de conexão';
+  }
+}
+
+function iniciarPolling(paymentId) {
+  if (pixPollTimer) clearInterval(pixPollTimer);
+  pixPollTimer = setInterval(async () => {
+    try {
+      const r = await fetch('/api/payments/status/' + paymentId, {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('cronos_token') },
+      });
+      const d = await r.json();
+      if (d.status === 'CONFIRMED') {
+        clearInterval(pixPollTimer);
+        pixPollTimer = null;
+        document.getElementById('pixStatus').className = 'pix-status confirmed';
+        document.getElementById('pixStatus').innerHTML = '&#10003; Pagamento confirmado!';
+        localStorage.setItem('cronos_user', JSON.stringify({ ...JSON.parse(localStorage.getItem('cronos_user')), plan: d.plan }));
+        setTimeout(() => { fecharPix(); location.reload(); }, 2000);
+      }
+    } catch(e) { /* ignore polling errors */ }
+  }, 5000);
+}
+
+function copiarPix() {
+  const code = document.getElementById('pixCode').textContent;
+  if (!code || code === '---') return;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.getElementById('pixCopyBtn');
+    btn.textContent = 'Copiado!';
+    setTimeout(() => { btn.textContent = 'Copiar código Pix'; }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    const btn = document.getElementById('pixCopyBtn');
+    btn.textContent = 'Copiado!';
+    setTimeout(() => { btn.textContent = 'Copiar código Pix'; }, 2000);
+  });
+}
+
+function fecharPix() {
+  if (pixPollTimer) { clearInterval(pixPollTimer); pixPollTimer = null; }
+  document.getElementById('pixModal').classList.remove('show');
+  currentPaymentId = null;
+}
+
+function mostrarToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+carregarPlanos();
+</script>
+</body>
+</html>
