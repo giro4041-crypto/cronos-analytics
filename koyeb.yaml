@@ -1,0 +1,12 @@
+name: cronos-analytics
+service:
+  name: web
+  port: 3000
+  source:
+    github:
+      branch: master
+      build_command: npm install && npx prisma generate && npx prisma db push
+      run_command: node src/index.js
+  env:
+    - key: NODE_ENV
+      value: production
